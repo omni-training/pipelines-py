@@ -30,6 +30,9 @@ parser.add_argument("--data_clusters_truth_num", dest="data_clusters_truth_num",
 # parameters
 parser.add_argument("--method_name", type=str, choices=["scanpy", "rapids"], help="Method to run")
 parser.add_argument("--d_cluster", type=int, help="delta to true number of clusters")
+parser.add_argument("--seed_pca", type=int, help="seed value for PCA when randomized")
+parser.add_argument("--seed_knn", type=int, help="seed value for KNN graph")
+parser.add_argument("--seed_graphclust", type=int, help="seed value for graph-based clustering")
 parser.add_argument("--n_comp", type=int, default=50, help="number of PCA components")
 parser.add_argument("--n_neig", type=int, default=15, help="number of neighbors")
 parser.add_argument("--n_hvg", type=int, default=1000, help="number of highly variable genes")
@@ -102,7 +105,8 @@ def leiden_to_target(sc, n_target, max_runs=50, max_resolution=100.0):
     def run(res):
         nonlocal runs, best
         runs += 1
-        out = sc.cluster(resolution=res, cluster_column="leiden", overwrite=True)
+        out = sc.cluster(resolution=res, cluster_column="leiden", 
+                         overwrite=True, seed=seed_graphclust)
         k = out.obs["leiden"].drop_nulls().n_unique()
         diff = abs(k - n_target)
         if best is None or diff < best[0]:
@@ -164,12 +168,12 @@ sc = timed("hvg", lambda: sc.hvg(num_genes=args.n_hvg))
 sc = timed("normalization", lambda: sc.normalize())
 
 # PCA on the HVGs
-sc = timed("pca", lambda: sc.pca(num_PCs=args.n_comp))
+sc = timed("pca", lambda: sc.pca(num_PCs=args.n_comp, seed=seed_pca))
 
 # KNN graph + shared nearest neighbor graph
 sc = timed(
     "neighbors",
-    lambda: sc.neighbors(num_neighbors=args.n_neig).shared_neighbors(),
+    lambda: sc.neighbors(num_neighbors=args.n_neig, seed=seed_knn).shared_neighbors(),
 )
 
 # UMAP
