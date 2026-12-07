@@ -61,7 +61,7 @@ def binary_search(
     def do_clustering(res):
         nonlocal num_runs
         num_runs += 1
-        cluster_fn(adata, resolution=res)
+        cluster_fn(adata, resolution=res, **kwargs)
         y = adata.obs[[method]].astype(int)
         n_clust = y[method].nunique()
         return y, n_clust

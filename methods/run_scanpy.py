@@ -11,6 +11,9 @@ def run_scanpy(
     n_comp: int,
     n_neig: int,
     n_hvg: int,
+    seed_pca: int,
+    seed_knn: int,
+    seed_graphclust: int,
     filter: str,
     timings: dict[str, None | float],
     clustering_info: dict[str, dict[str, None | float | int]],
@@ -97,7 +100,7 @@ def run_scanpy(
 
     # PCA ####
     start_time = time()
-    sc.tl.pca(adata, svd_solver="arpack", n_comps=n_comp)
+    sc.tl.pca(adata, svd_solver="arpack", n_comps=n_comp, seed=seed_pca)
     end_time = time()
     time_elapsed = end_time - start_time
     print("Time Elapsed:", time_elapsed)
@@ -113,7 +116,7 @@ def run_scanpy(
 
     # UMAP ####
     start_time = time()
-    sc.pp.neighbors(adata, n_neighbors=n_neig, n_pcs=n_comp)
+    sc.pp.neighbors(adata, n_neighbors=n_neig, n_pcs=n_comp, random_state=seed_knn)
     sc.tl.umap(adata)
     end_time = time()
     time_elapsed = end_time - start_time
@@ -122,7 +125,7 @@ def run_scanpy(
 
     # louvain ####
     start_time = time()
-    _, res, num_runs = binary_search(adata, n_cluster, sc.tl.louvain)
+    _, res, num_runs = binary_search(adata, n_cluster, sc.tl.louvain, random_state=seed_graphclust)
     end_time = time()
     time_elapsed = end_time - start_time
     avg_time_elapsed = time_elapsed / num_runs

@@ -34,6 +34,9 @@ parser.add_argument("--d_cluster", type=int, help="delta to true number of clust
 parser.add_argument("--n_comp", type=int, default=50, help="number of PCA components")
 parser.add_argument("--n_neig", type=int, default=15, help="number of neighbors")
 parser.add_argument("--n_hvg", type=int, default=1000, help="number of highly variable genes")
+parser.add_argument("--seed_pca", type=int, help="seed value for PCA when randomized")
+parser.add_argument("--seed_knn", type=int, help="seed value for KNN graph")
+parser.add_argument("--seed_graphclust", type=int, help="seed value for graph-based clustering")
 parser.add_argument("--filter", type=str, choices=["manual"], default="manual", 
                     help="filtering strategy (manual uses suggested cutoffs; auto uses package QC)")
 
@@ -101,6 +104,9 @@ if args.method_name == "scanpy":
         args.n_comp,
         args.n_neig,
         args.n_hvg,
+        args.seed_pca,
+        args.seed_knn,
+        args.seed_graphclust,
         args.filter,
         timings,
         clustering_info,
