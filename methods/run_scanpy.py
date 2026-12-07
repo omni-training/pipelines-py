@@ -101,7 +101,7 @@ def run_scanpy(
     # PCA ####
     start_time = time()
     #sc.tl.pca(adata, svd_solver="arpack", n_comps=n_comp, seed=seed_pca)
-    sc.pp.pca(adata, svd_solver="auto", n_comps=n_comp, random_seed=seed_pca)
+    sc.pp.pca(adata, svd_solver="auto", n_comps=n_comp) # no way to add seed
     end_time = time()
     time_elapsed = end_time - start_time
     print("Time Elapsed:", time_elapsed)
