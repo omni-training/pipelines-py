@@ -53,8 +53,8 @@ outputs = dict(args.output)
 
 # Logging
 print(f"Full command: {' '.join(sys.argv)}")
-for k in ("method_name", "d_cluster", "n_comp", "n_hvg", "filter"):
-    print(f"  {k}: {getattr(args, k)}")
+for k in ("method_name", "d_cluster", "n_comp", "n_hvg", "seed_pca", "seed_knn", "seed_graphclust", "filter"):
+    print(f"  {k}: getattr(args, k)}")
 
 for key, path in outputs.items():
     print(f"[outputs] {key}: {path}")
@@ -106,7 +106,7 @@ def leiden_to_target(sc, n_target, max_runs=50, max_resolution=100.0):
         nonlocal runs, best
         runs += 1
         out = sc.cluster(resolution=res, cluster_column="leiden", 
-                         overwrite=True, seed=seed_graphclust)
+                         overwrite=True, seed=args.seed_graphclust)
         k = out.obs["leiden"].drop_nulls().n_unique()
         diff = abs(k - n_target)
         if best is None or diff < best[0]:
@@ -168,12 +168,12 @@ sc = timed("hvg", lambda: sc.hvg(num_genes=args.n_hvg))
 sc = timed("normalization", lambda: sc.normalize())
 
 # PCA on the HVGs
-sc = timed("pca", lambda: sc.pca(num_PCs=args.n_comp, seed=seed_pca))
+sc = timed("pca", lambda: sc.pca(num_PCs=args.n_comp, seed=args.seed_pca))
 
 # KNN graph + shared nearest neighbor graph
 sc = timed(
     "neighbors",
-    lambda: sc.neighbors(num_neighbors=args.n_neig, seed=seed_knn).shared_neighbors(),
+    lambda: sc.neighbors(num_neighbors=args.n_neig, seed=args.seed_knn).shared_neighbors(),
 )
 
 # UMAP
