@@ -151,6 +151,7 @@ min_genes = int(sc.uns['qc_thresholds']["min"][0])
 max_genes = int(sc.uns['qc_thresholds']["max"][0])
 max_counts = int(sc.uns['qc_thresholds']["max"][1])
 max_mt = sc.uns['qc_thresholds']["max"][2]/100.
+if max_mt > .8: max_mt = None  # hack to get it to work for hao2021
 
 # filtering: brisc defaults (<=5% mito, >=100 genes, non-zero MALAT1);
 # subset=True drops failing cells, like scanpy does
