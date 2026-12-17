@@ -1,3 +1,4 @@
 entrypoints:
   scanpy: run.py
   brisc: run-brisc.py
+  meniscus: run-meniscus.py
